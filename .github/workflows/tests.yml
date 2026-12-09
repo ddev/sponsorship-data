@@ -51,6 +51,9 @@ jobs:
           cd ${{ github.workspace }}
           bats ./tests/test.bats --verbose-run
 
+      - name: Check for sponsorships past their end date
+        run: scripts/check-end-dates.sh data/sponsorship-end-dates.jsonc
+
       - name: Upload test artifacts on failure
         if: failure()
         uses: actions/upload-artifact@v7

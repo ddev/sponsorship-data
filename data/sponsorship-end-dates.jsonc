@@ -1,0 +1,22 @@
+// Sponsorships that end on a known date. Manually maintained in git.
+// This file is not part of the published data. After an end date passes,
+// the daily deploy prints a warning and the daily Tests run fails until
+// the entry is removed here and its amount is removed from the source file.
+{
+  "sponsorship_end_dates": [
+    {
+      "name": "webblandskapet",
+      "source": "data/paypal-sponsorships.jsonc",
+      "amount": "$100/month, a $1000 donation spread over 10 months",
+      "ends": "2027-08-31",
+      "action": "subtract 100 from paypal_sponsorships"
+    },
+    {
+      "name": "New England Drupal Camp",
+      "source": "data/invoiced-sponsorships.jsonc",
+      "amount": "$1781/year",
+      "ends": "2027-11-30",
+      "action": "remove the 1781 annual tier unless they renew"
+    }
+  ]
+}
