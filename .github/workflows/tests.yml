@@ -13,12 +13,15 @@ jobs:
     env:
       FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # Secrets are empty for fork and Dependabot PRs; those test the committed GitHub data.
+      HAS_OP_TOKEN: ${{ secrets.TESTS_SERVICE_ACCOUNT_TOKEN != '' }}
 
     steps:
       - name: Checkout
         uses: actions/checkout@v6
 
       - name: Load 1password secret(s)
+        if: env.HAS_OP_TOKEN == 'true'
         uses: 1password/load-secrets-action@v4
         with:
           export-env: true
@@ -37,6 +40,7 @@ jobs:
           sudo apt-get install -y jq bc
 
       - name: Fetch github sponsorship data
+        if: env.HAS_OP_TOKEN == 'true'
         run: |
           set -eu -o pipefail
           SPONSORED_ENTITY_NAME=ddev SPONSORED_ENTITY_TYPE=organization scripts/github-sponsorships.sh
