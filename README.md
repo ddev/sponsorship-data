@@ -14,6 +14,8 @@ Sponsorship totals are combined from several sources:
 - **PayPal** - manually maintained in [`data/paypal-sponsorships.jsonc`](data/paypal-sponsorships.jsonc)
 - **One-time and fixed-term sponsorships** - end dates and promised benefits tracked in [`data/sponsor-notes.md`](data/sponsor-notes.md)
 
+Sponsorships that end on a known date are listed in [`data/sponsorship-end-dates.jsonc`](data/sponsorship-end-dates.jsonc). After an end date passes, the daily deploy prints a warning and the daily Tests run fails until the entry and its amount are removed.
+
 ## API
 
 The combined data is published at:
@@ -54,7 +56,9 @@ Two sponsorship progress badges are generated daily alongside the JSON data:
 | Script | Description |
 |--------|-------------|
 | [`scripts/github-sponsorships.sh`](scripts/github-sponsorships.sh) | Fetches GitHub Sponsors data for a given org or user via GraphQL |
-| [`scripts/combine-sponsorships.sh`](scripts/combine-sponsorships.sh) | Merges all sources into `data/all-sponsorships.json` |
+| [`scripts/combine-sponsorships.sh`](scripts/combine-sponsorships.sh) | Merges all sources into `data/all-sponsorships.json`, with history from the snapshots in `HISTORY_DIR` (default `data/tmp/history`) |
+| [`scripts/check-sponsorship-data.sh`](scripts/check-sponsorship-data.sh) | Fails when the invoiced totals do not match their tier lists; `combine-sponsorships.sh` runs it |
+| [`scripts/check-end-dates.sh`](scripts/check-end-dates.sh) | Reports sponsorships past their end date |
 | [`scripts/generate-sponsorship-svg.sh`](scripts/generate-sponsorship-svg.sh) | Generates SVG badges from `data/all-sponsorships.json` |
 
 To regenerate data locally (requires `strip-json-comments-cli` and `jq`):
@@ -67,7 +71,7 @@ scripts/generate-sponsorship-svg.sh
 
 ## Sponsorship History
 
-Each daily deploy saves a snapshot to the `history` branch under `data/history/YYYY-MM-DD.json`.
+Each daily deploy saves a snapshot to the `history` branch under `data/history/YYYY-MM-DD.json`. The deploy also reads these snapshots to fill `historical_data` (the totals one week, one month, and one year ago) and `monthly_historical_data` (the first snapshot of each month).
 
 ```bash
 git fetch origin history

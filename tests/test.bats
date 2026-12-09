@@ -325,3 +325,89 @@ teardown() {
   run jq -e '.appreciation_message | test("❤️|🚀|sponsors|support")' data/all-sponsorships.json
   assert_success
 }
+
+# Print the UTC date N days before today, with GNU or BSD date
+days_ago() {
+  date -u -d "$1 days ago" +%F 2>/dev/null || date -u -v-"$1"d +%F
+}
+
+@test "historical fields come from history snapshots" {
+  export HISTORY_DIR="${TESTDIR}/history"
+  mkdir -p "${HISTORY_DIR}"
+  echo '{"total_monthly_average_income": 1000}' > "${HISTORY_DIR}/$(days_ago 400).json"
+  echo '{"total_monthly_average_income": 2000}' > "${HISTORY_DIR}/$(days_ago 40).json"
+  echo '{"total_monthly_average_income": 3000}' > "${HISTORY_DIR}/$(days_ago 10).json"
+  echo '{"total_monthly_average_income": 4000}' > "${HISTORY_DIR}/$(days_ago 1).json"
+
+  run bash scripts/combine-sponsorships.sh
+  assert_success
+
+  run jq -c '.historical_data' data/all-sponsorships.json
+  assert_output '{"one_week_ago":3000,"one_month_ago":2000,"one_year_ago":1000}'
+
+  # Each snapshot month has an entry dated by its first snapshot
+  first_month=$(days_ago 400 | cut -c1-7)
+  run jq -r --arg m "${first_month}" '.monthly_historical_data[$m].total_monthly_average_income' data/all-sponsorships.json
+  assert_output "1000"
+
+  current_month=$(date -u +'%Y-%m')
+  run jq -e --arg m "${current_month}" '.monthly_historical_data | has($m)' data/all-sponsorships.json
+  assert_success
+}
+
+@test "historical fields are empty without history snapshots" {
+  export HISTORY_DIR="${TESTDIR}/no-such-dir"
+  run bash scripts/combine-sponsorships.sh
+  assert_success
+
+  run jq -c '.historical_data' data/all-sponsorships.json
+  assert_output '{}'
+
+  run jq -r '.monthly_historical_data | keys | join(",")' data/all-sponsorships.json
+  assert_output "$(date -u +'%Y-%m')"
+}
+
+@test "combine-sponsorships.sh fails when invoiced totals do not match tiers" {
+  jq_edit='.monthly_invoiced_sponsorships.total_monthly_sponsorship = 999'
+  strip-json-comments data/invoiced-sponsorships.jsonc | jq "${jq_edit}" > data/invoiced.tmp
+  mv data/invoiced.tmp data/invoiced-sponsorships.jsonc
+
+  run bash scripts/combine-sponsorships.sh
+  assert_failure
+  assert_output --partial "total_monthly_sponsorship is 999"
+}
+
+@test "committed invoiced totals match their tiers" {
+  strip-json-comments data/invoiced-sponsorships.jsonc > invoiced.json
+  run scripts/check-sponsorship-data.sh invoiced.json
+  assert_success
+}
+
+@test "check-end-dates.sh reports entries past their end date" {
+  cat > end-dates.jsonc <<'JSON'
+{
+  "sponsorship_end_dates": [
+    {"name": "Example", "source": "data/paypal-sponsorships.jsonc", "amount": "$10/month", "ends": "2027-01-31", "action": "subtract 10"}
+  ]
+}
+JSON
+  run env TODAY=2027-01-31 scripts/check-end-dates.sh end-dates.jsonc
+  assert_success
+
+  run env TODAY=2027-02-01 scripts/check-end-dates.sh end-dates.jsonc
+  assert_failure
+  assert_output --partial "Example (data/paypal-sponsorships.jsonc, \$10/month) ended 2027-01-31"
+
+  run env TODAY=2027-02-01 scripts/check-end-dates.sh --warn end-dates.jsonc
+  assert_success
+  assert_output --partial "Example"
+}
+
+@test "github-sponsorships.sh keeps tiers of \$1,000 and more" {
+  run env SPONSORSHIP_NODES_FILE=tests/testdata/mock-sponsorship-nodes.json \
+    SPONSORED_ENTITY_NAME=mock SPONSORED_ENTITY_TYPE=organization scripts/github-sponsorships.sh
+  assert_success
+
+  run bash -c "strip-json-comments data/github-mock-sponsorships.jsonc | jq -c '.github_mock_sponsorships'"
+  assert_output '{"total_monthly_sponsorship":1030,"total_sponsors":4,"sponsors_per_tier":{"$5 a month":1,"$25 a month":1,"$1,000 a month":1,"$3,000 one time":1}}'
+}

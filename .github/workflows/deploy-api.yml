@@ -99,6 +99,13 @@ jobs:
           SPONSORED_ENTITY_NAME=ddev SPONSORED_ENTITY_TYPE=organization scripts/github-sponsorships.sh
           SPONSORED_ENTITY_NAME=rfay SPONSORED_ENTITY_TYPE=user scripts/github-sponsorships.sh
 
+      - name: Extract history snapshots for the historical fields
+        if: ${{ !inputs.use_cached_data }}
+        run: |
+          git fetch origin history
+          mkdir -p data/tmp/history
+          git archive origin/history data/history | tar -x -C data/tmp/history --strip-components=2
+
       - name: Generate combined data from github and static info
         if: ${{ !inputs.use_cached_data }}
         run: |
