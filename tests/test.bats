@@ -401,6 +401,14 @@ JSON
   run env TODAY=2027-02-01 scripts/check-end-dates.sh --warn end-dates.jsonc
   assert_success
   assert_output --partial "Example"
+
+  run env TODAY=2027-01-31 scripts/check-end-dates.sh --json end-dates.jsonc
+  assert_success
+  assert_output '[]'
+
+  run bash -c "TODAY=2027-02-01 scripts/check-end-dates.sh --json end-dates.jsonc | jq -r '.[].name'"
+  assert_success
+  assert_output 'Example'
 }
 
 @test "github-sponsorships.sh keeps tiers of \$1,000 and more" {

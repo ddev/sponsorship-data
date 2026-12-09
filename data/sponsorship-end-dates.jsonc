@@ -1,7 +1,8 @@
 // Sponsorships that end on a known date. Manually maintained in git.
 // This file is not part of the published data. After an end date passes,
-// the daily deploy prints a warning and the daily Tests run fails until
-// the entry is removed here and its amount is removed from the source file.
+// the daily deploy prints a warning and the "Check sponsorship end dates"
+// workflow opens an issue. Remove the entry here and its amount from the
+// source file, or update the end date if the sponsor renewed.
 {
   "sponsorship_end_dates": [
     {
