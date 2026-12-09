@@ -1,24 +1,30 @@
 #!/usr/bin/env bash
 # Report sponsorships whose end date has passed, so they get removed from the totals.
-# Usage: scripts/check-end-dates.sh [--warn] [data/sponsorship-end-dates.jsonc]
-# Exits 1 when an end date has passed, unless --warn is given.
+# Usage: scripts/check-end-dates.sh [--warn|--json] [data/sponsorship-end-dates.jsonc]
+#   (default)  print each ended entry and exit 1 when there is one
+#   --warn     print each ended entry and exit 0
+#   --json     print the ended entries as a JSON array and exit 0
 # Set TODAY=YYYY-MM-DD to check against another date.
 
 set -eu -o pipefail
 
-warn_only=false
-if [ "${1:-}" = "--warn" ]; then
-  warn_only=true
-  shift
-fi
+mode=fail
+case "${1:-}" in
+  --warn) mode=warn; shift ;;
+  --json) mode=json; shift ;;
+esac
 file="${1:-data/sponsorship-end-dates.jsonc}"
 today="${TODAY:-$(date -u +%F)}"
 
-ended=$(strip-json-comments "${file}" | jq -r --arg today "${today}" '
-  .sponsorship_end_dates[]
-  | select(.ends < $today)
-  | "\(.name) (\(.source), \(.amount)) ended \(.ends): \(.action)"')
+ended_json=$(strip-json-comments "${file}" | jq -c --arg today "${today}" '
+  [.sponsorship_end_dates[] | select(.ends < $today)]')
 
+if [ "${mode}" = "json" ]; then
+  echo "${ended_json}"
+  exit 0
+fi
+
+ended=$(echo "${ended_json}" | jq -r '.[] | "\(.name) (\(.source), \(.amount)) ended \(.ends): \(.action)"')
 if [ -z "${ended}" ]; then
   exit 0
 fi
@@ -31,6 +37,6 @@ while IFS= read -r line; do
   fi
 done <<< "${ended}"
 
-if [ "${warn_only}" = "false" ]; then
+if [ "${mode}" = "fail" ]; then
   exit 1
 fi
