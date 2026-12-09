@@ -34,6 +34,6 @@ jobs:
               echo "Already reported: ${title}"
               continue
             fi
-            body=$(jq -r '"The \(.name) sponsorship ended on \(.ends), but it still counts toward the published totals.\n\n- Source: `\(.source)`\n- Amount: \(.amount)\n- To do: \(.action)\n\nThen remove its entry from `data/sponsorship-end-dates.jsonc`. If they renewed, update the end date instead."' <<< "${entry}")
+            body=$(jq -r '"The \(.name) sponsorship ended on \(.ends).\n\n- Source: `\(.source)`\n- Amount: \(.amount)\n- To do: \(.action)\n\nThen remove its entry from `data/sponsorship-end-dates.jsonc`. If they renewed, update the end date instead."' <<< "${entry}")
             gh issue create --title "${title}" --body "${body}"
           done
