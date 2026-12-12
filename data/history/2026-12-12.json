@@ -1,0 +1,85 @@
+{
+  "github_ddev_sponsorships": {
+    "total_monthly_sponsorship": 5288,
+    "total_sponsors": 218,
+    "sponsors_per_tier": {
+      "$1 a month": 6,
+      "$2 a month": 5,
+      "$3 a month": 2,
+      "$5 a month": 112,
+      "$7 a month": 2,
+      "$10 a month": 20,
+      "$17 a month": 1,
+      "$25 a month": 42,
+      "$25 one time": 1,
+      "$40 a month": 1,
+      "$50 a month": 6,
+      "$55 a month": 1,
+      "$100 a month": 15,
+      "$200 a month": 1,
+      "$300 a month": 1,
+      "$500 a month": 1,
+      "$530 a month": 1
+    }
+  },
+  "github_rfay_sponsorships": {
+    "total_monthly_sponsorship": 236,
+    "total_sponsors": 9,
+    "sponsors_per_tier": {
+      "$1 a month": 1,
+      "$5 a month": 2,
+      "$25 a month": 5,
+      "$100 a month": 1
+    }
+  },
+  "sponsorship_goals": [
+    {
+      "goal_id": "2025-q1-growth",
+      "description": "Reach $12,000 monthly recurring sponsorship",
+      "target_amount": 12000,
+      "goal_creation_date": "2025-01-01",
+      "goal_target_date": "2025-03-31",
+      "status": "active"
+    }
+  ],
+  "current_goal": {
+    "goal_id": "2025-q1-growth",
+    "target_amount": 12000,
+    "progress_percentage": 76.72
+  },
+  "appreciation_message_template": "We've had a setback: Upsun's sponsorship ended in December 2026, about $1,160/month. We're at ${PROGRESS_PERCENT}% of our ${TARGET_AMOUNT}/month goal (${CURRENT_AMOUNT}). Please help fill the gap and join the sponsors at https://ddev.com/sponsor 🚀",
+  "monthly_invoiced_sponsorships": {
+    "total_monthly_sponsorship": 2500,
+    "total_sponsors": 7,
+    "monthly_sponsors_per_tier": {
+      "118": 1,
+      "100": 3,
+      "500": 1,
+      "582": 1,
+      "1000": 1
+    }
+  },
+  "annual_invoiced_sponsorships": {
+    "total_annual_sponsorships": 12334,
+    "total_sponsors": 10,
+    "monthly_equivalent_sponsorship": 1028,
+    "annual_sponsors_per_tier": {
+      "2000": 2,
+      "1153": 1,
+      "300": 2,
+      "1200": 4,
+      "1781": 1
+    }
+  },
+  "paypal_sponsorships": 155,
+  "total_monthly_average_income": 9207,
+  "updated_datetime": "2026-12-12T00:24:19Z",
+  "historical_data": {},
+  "monthly_historical_data": {
+    "2026-12": {
+      "date": "2026-12-12",
+      "total_monthly_average_income": 9207
+    }
+  },
+  "appreciation_message": "We've had a setback: Upsun's sponsorship ended in December 2026, about $1,160/month. We're at 76.7% of our $12,000/month goal ($9,207). Please help fill the gap and join the sponsors at https://ddev.com/sponsor 🚀"
+}
