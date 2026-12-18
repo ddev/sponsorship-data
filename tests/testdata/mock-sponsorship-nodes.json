@@ -1,0 +1,6 @@
+[
+  {"sponsorEntity": {"login": "monthly-small"}, "tier": {"name": "$5 a month", "monthlyPriceInCents": 500}, "privacyLevel": "PUBLIC"},
+  {"sponsorEntity": {"login": "monthly-large"}, "tier": {"name": "$1,000 a month", "monthlyPriceInCents": 100000}, "privacyLevel": "PUBLIC"},
+  {"sponsorEntity": {"name": "One Time Org"}, "tier": {"name": "$3,000 one time", "monthlyPriceInCents": 300000}, "privacyLevel": "PUBLIC"},
+  {"sponsorEntity": null, "tier": {"name": "$25 a month", "monthlyPriceInCents": 2500}, "privacyLevel": "PRIVATE"}
+]
