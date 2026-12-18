@@ -12,6 +12,7 @@ Sponsorship totals are combined from several sources:
 - **GitHub Sponsors (`rfay` user)** - same script; a few long-time sponsors have never switched to the org account
 - **Invoiced sponsors** - manually maintained in [`data/invoiced-sponsorships.jsonc`](data/invoiced-sponsorships.jsonc)
 - **PayPal** - manually maintained in [`data/paypal-sponsorships.jsonc`](data/paypal-sponsorships.jsonc)
+- **One-time and fixed-term sponsorships** - end dates and promised benefits tracked in [`data/sponsor-notes.md`](data/sponsor-notes.md)
 
 ## API
 
