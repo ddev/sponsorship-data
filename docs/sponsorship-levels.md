@@ -22,13 +22,12 @@ Each tier includes all benefits of lower tiers.
 
 ### 🏢 $100 / month — Featured — Great for small agencies
 
-- Your logo and link in the [DDEV README](https://github.com/ddev/ddev/blob/main/README.md)
+- Your logo and link in the "Featured Sponsors" section on [ddev.com](https://ddev.com/#supporters), in the [DDEV README](https://github.com/ddev/ddev/blob/main/README.md), and on [github.com/sponsors/ddev](https://github.com/sponsors/ddev)
 - Your entire team gets to use Coder.ddev.com to experience DDEV in the cloud. See [announcement](https://ddev.com/blog/coder-ddev-com-announcement/).
 - Free [Diffy](https://diffy.website) visual regression testing Pro plan license for a one-year ($800 value).
 
 ### 💎 $500 / month — Great for large organizations
 
-- Your logo and link on [ddev.com/support-ddev](https://ddev.com/support-ddev/) and [github.com/sponsors/ddev](https://github.com/sponsors/ddev) in the "Featured Sponsors" section
 - Prioritized bug reports
 - DDEV Tip of the Day names and thanks you — seen by thousands of developers every day in the terminal
 - Sponsor spotlight blog post on [ddev.com](https://ddev.com/blog)
