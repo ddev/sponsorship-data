@@ -1,6 +1,6 @@
 // Information from QBO recurring invoices
 // Manually maintained in git.
-// One-time and fixed-term sponsorships, with their end dates: see sponsor-notes.md
+// One-time and fixed-term sponsorships, with their end dates: see sponsorship-end-dates.jsonc
 {
   "monthly_invoiced_sponsorships": {
     // total_monthly_sponsorship must be manually maintained

@@ -1,0 +1,39 @@
+name: Check sponsorship end dates
+
+on:
+  schedule:
+    - cron: '30 6 * * *'  # Daily at 6:30 AM UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  end-dates:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Install requirements
+        run: sudo npm install -g strip-json-comments-cli
+
+      - name: Open an issue for each sponsorship past its end date
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -eu -o pipefail
+          scripts/check-end-dates.sh --json data/sponsorship-end-dates.jsonc > ended.json
+          jq -c '.[]' ended.json | while read -r entry; do
+            title=$(jq -r '"Sponsorship ended: \(.name) (\(.ends))"' <<< "${entry}")
+            # An issue with the same title, open or closed, means this entry was already reported
+            existing=$(gh issue list --state all --limit 100 --search "\"${title}\" in:title" --json title \
+              | jq --arg t "${title}" '[.[] | select(.title == $t)] | length')
+            if [ "${existing}" -gt 0 ]; then
+              echo "Already reported: ${title}"
+              continue
+            fi
+            body=$(jq -r '"The \(.name) sponsorship ended on \(.ends).\n\n- Source: `\(.source)`\n- Amount: \(.amount)\n- To do: \(.action)\n\nThen remove its entry from `data/sponsorship-end-dates.jsonc`. If they renewed, update the end date instead."' <<< "${entry}")
+            gh issue create --title "${title}" --body "${body}"
+          done
