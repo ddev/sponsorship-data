@@ -411,6 +411,26 @@ JSON
   assert_output 'Example'
 }
 
+@test "check-end-dates.sh rejects invalid end dates" {
+  # No date, no zero padding, a day that does not exist, trailing text, not a string
+  for ends in null '"2027-8-1"' '"2027-02-30"' '"2027-08-01x"' 20270801; do
+    echo "{\"sponsorship_end_dates\": [{\"name\": \"Example\", \"ends\": ${ends}}]}" > end-dates.jsonc
+    run scripts/check-end-dates.sh --json end-dates.jsonc
+    assert_failure
+    assert_output --partial "Example has ${ends}, expected YYYY-MM-DD"
+
+    # The deploy uses --warn, which must not stop the feed
+    run scripts/check-end-dates.sh --warn end-dates.jsonc
+    assert_success
+    assert_output --partial "Example has ${ends}, expected YYYY-MM-DD"
+  done
+}
+
+@test "committed end dates are valid" {
+  run env TODAY=2000-01-01 scripts/check-end-dates.sh data/sponsorship-end-dates.jsonc
+  assert_success
+}
+
 @test "github-sponsorships.sh keeps tiers of \$1,000 and more" {
   run env SPONSORSHIP_NODES_FILE=tests/testdata/mock-sponsorship-nodes.json \
     SPONSORED_ENTITY_NAME=mock SPONSORED_ENTITY_TYPE=organization scripts/github-sponsorships.sh

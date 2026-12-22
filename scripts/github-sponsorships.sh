@@ -161,6 +161,6 @@ if [ "$(echo "$RESULT" | jq "[.[].sponsors_per_tier | length] | add")" -ne "$(ec
 fi
 
 # Output JSON to file
-printf "// dynamic github sponsors information, do not edit\n// One-time and fixed-term sponsorships, with their end dates: see sponsor-notes.md\n%s" "${RESULT}" > "${OUTPUT_FILE}"
+printf "// dynamic github sponsors information, do not edit\n// One-time and fixed-term sponsorships, with their end dates: see sponsorship-end-dates.jsonc\n%s" "${RESULT}" > "${OUTPUT_FILE}"
 
 echo "Sponsorship data saved to '${OUTPUT_FILE}'" >&2

@@ -12,9 +12,8 @@ Sponsorship totals are combined from several sources:
 - **GitHub Sponsors (`rfay` user)** - same script; a few long-time sponsors have never switched to the org account
 - **Invoiced sponsors** - manually maintained in [`data/invoiced-sponsorships.jsonc`](data/invoiced-sponsorships.jsonc)
 - **PayPal** - manually maintained in [`data/paypal-sponsorships.jsonc`](data/paypal-sponsorships.jsonc)
-- **One-time and fixed-term sponsorships** - end dates and promised benefits tracked in [`data/sponsor-notes.md`](data/sponsor-notes.md)
 
-Sponsorships that end on a known date are listed in [`data/sponsorship-end-dates.jsonc`](data/sponsorship-end-dates.jsonc). After an end date passes, the daily deploy prints a warning and the [end dates workflow](.github/workflows/end-dates.yml) opens an issue to remove the entry and its amount.
+One-time and fixed-term sponsorships are listed with their end dates in [`data/sponsorship-end-dates.jsonc`](data/sponsorship-end-dates.jsonc). After an end date passes, the daily deploy prints a warning and the [end dates workflow](.github/workflows/end-dates.yml) opens an issue to remove the entry and its amount.
 
 ## API
 
@@ -58,7 +57,7 @@ Two sponsorship progress badges are generated daily alongside the JSON data:
 | [`scripts/github-sponsorships.sh`](scripts/github-sponsorships.sh) | Fetches GitHub Sponsors data for a given org or user via GraphQL |
 | [`scripts/combine-sponsorships.sh`](scripts/combine-sponsorships.sh) | Merges all sources into `data/all-sponsorships.json`, with history from the snapshots in `HISTORY_DIR` (default `data/tmp/history`) |
 | [`scripts/check-sponsorship-data.sh`](scripts/check-sponsorship-data.sh) | Fails when the invoiced totals do not match their tier lists; `combine-sponsorships.sh` runs it |
-| [`scripts/check-end-dates.sh`](scripts/check-end-dates.sh) | Reports sponsorships past their end date, as warnings or as JSON for the end dates workflow |
+| [`scripts/check-end-dates.sh`](scripts/check-end-dates.sh) | Reports sponsorships past their end date, as warnings or as JSON for the end dates workflow, and fails on an invalid date |
 | [`scripts/generate-sponsorship-svg.sh`](scripts/generate-sponsorship-svg.sh) | Generates SVG badges from `data/all-sponsorships.json` |
 
 To regenerate data locally (requires `strip-json-comments-cli` and `jq`):
