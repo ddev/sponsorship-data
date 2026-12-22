@@ -1,43 +1,27 @@
-// Information from QBO recurring invoices
-// Manually maintained in git.
-// One-time and fixed-term sponsorships, with their end dates: see sponsorship-end-dates.jsonc
+// Generated from a private ledger by its scripts/write-totals.sh. Do not edit by hand.
+// Totals only: never add names or other sponsor details here, this repository is public.
 {
   "monthly_invoiced_sponsorships": {
-    // total_monthly_sponsorship must be manually maintained
     "total_monthly_sponsorship": 2500,
-    // total_sponsors must be manually maintained
     "total_sponsors": 7,
     "monthly_sponsors_per_tier": {
-      // cps-it, 100 Euros/month, estimate of current 
-      "118": 1,
-      // Redfin Solutions, LetsTalk, In2Code
       "100": 3,
-      // Institute for Advanced Studies
+      "118": 1,
       "500": 1,
-      // Paddox GmbH (safefive) (500 euros)
       "582": 1,
-      // Tag1
       "1000": 1
     }
   },
   "annual_invoiced_sponsorships": {
-    // total_annual_sponsorships must be manually maintained
     "total_annual_sponsorships": 12334,
-    // total_sponsors must be manually maintained
     "total_sponsors": 10,
-    // monthly_equivalent_sponsorship must be manually maintained
     "monthly_equivalent_sponsorship": 1028,
     "annual_sponsors_per_tier": {
-      // B13 and Lullabot
-      "2000": 2,
-      // 8mylez 1000 Euros annually
-      "1153": 1,
-      // Morris Animal Foundation, Johan Du Bois
       "300": 2,
-      // Cambrico, Centarro, Pixel & Tonic, other annual $1200 sponsors (Agaric dropped in 2026, ask them in 2027)
+      "1153": 1,
       "1200": 4,
-      // NedCamp, Nov 2026, only for one year unless they come on next year
-      "1781": 1
+      "1781": 1,
+      "2000": 2
     }
   }
 }

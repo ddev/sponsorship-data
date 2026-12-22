@@ -22,13 +22,8 @@ for f in ${inputs}; do
   strip-json-comments data/$f.jsonc > data/tmp/$f.json
 done
 
-# The hand-maintained invoiced totals must match their tier lists.
+# The invoiced totals must match their tier lists.
 scripts/check-sponsorship-data.sh data/tmp/invoiced-sponsorships.json
-
-# Entries with an end date that has passed still count toward the totals until someone removes them.
-if [ -f data/sponsorship-end-dates.jsonc ]; then
-  scripts/check-end-dates.sh --warn data/sponsorship-end-dates.jsonc
-fi
 
 github_ddev_total_monthly=$(jq -r .github_ddev_sponsorships.total_monthly_sponsorship data/tmp/github-ddev-sponsorships.json)
 github_rfay_total_monthly=$(jq -r .github_rfay_sponsorships.total_monthly_sponsorship data/tmp/github-rfay-sponsorships.json)

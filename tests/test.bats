@@ -383,52 +383,22 @@ days_ago() {
   assert_success
 }
 
-@test "check-end-dates.sh reports entries past their end date" {
-  cat > end-dates.jsonc <<'JSON'
-{
-  "sponsorship_end_dates": [
-    {"name": "Example", "source": "data/paypal-sponsorships.jsonc", "amount": "$10/month", "ends": "2027-01-31", "action": "subtract 10"}
-  ]
-}
-JSON
-  run env TODAY=2027-01-31 scripts/check-end-dates.sh end-dates.jsonc
-  assert_success
-
-  run env TODAY=2027-02-01 scripts/check-end-dates.sh end-dates.jsonc
-  assert_failure
-  assert_output --partial "Example (data/paypal-sponsorships.jsonc, \$10/month) ended 2027-01-31"
-
-  run env TODAY=2027-02-01 scripts/check-end-dates.sh --warn end-dates.jsonc
-  assert_success
-  assert_output --partial "Example"
-
-  run env TODAY=2027-01-31 scripts/check-end-dates.sh --json end-dates.jsonc
-  assert_success
-  assert_output '[]'
-
-  run bash -c "TODAY=2027-02-01 scripts/check-end-dates.sh --json end-dates.jsonc | jq -r '.[].name'"
-  assert_success
-  assert_output 'Example'
-}
-
-@test "check-end-dates.sh rejects invalid end dates" {
-  # No date, no zero padding, a day that does not exist, trailing text, not a string
-  for ends in null '"2027-8-1"' '"2027-02-30"' '"2027-08-01x"' 20270801; do
-    echo "{\"sponsorship_end_dates\": [{\"name\": \"Example\", \"ends\": ${ends}}]}" > end-dates.jsonc
-    run scripts/check-end-dates.sh --json end-dates.jsonc
-    assert_failure
-    assert_output --partial "Example has ${ends}, expected YYYY-MM-DD"
-
-    # The deploy uses --warn, which must not stop the feed
-    run scripts/check-end-dates.sh --warn end-dates.jsonc
+@test "generated totals hold no sponsor details" {
+  # The header is the only comment allowed, because this repository is public
+  for file in data/invoiced-sponsorships.jsonc data/paypal-sponsorships.jsonc; do
+    run bash -c "tail -n +3 '${file}' | jq -e '[.. | strings] == []'"
     assert_success
-    assert_output --partial "Example has ${ends}, expected YYYY-MM-DD"
+    run bash -c "head -n 2 '${file}'"
+    assert_output - <<'HEADER'
+// Generated from a private ledger by its scripts/write-totals.sh. Do not edit by hand.
+// Totals only: never add names or other sponsor details here, this repository is public.
+HEADER
   done
-}
 
-@test "committed end dates are valid" {
-  run env TODAY=2000-01-01 scripts/check-end-dates.sh data/sponsorship-end-dates.jsonc
-  assert_success
+  run bash -c "strip-json-comments data/invoiced-sponsorships.jsonc | jq -c '[paths | map(tostring) | join(\".\") | select(test(\"per_tier\\\\.\") | not)] | sort'"
+  assert_output '["annual_invoiced_sponsorships","annual_invoiced_sponsorships.annual_sponsors_per_tier","annual_invoiced_sponsorships.monthly_equivalent_sponsorship","annual_invoiced_sponsorships.total_annual_sponsorships","annual_invoiced_sponsorships.total_sponsors","monthly_invoiced_sponsorships","monthly_invoiced_sponsorships.monthly_sponsors_per_tier","monthly_invoiced_sponsorships.total_monthly_sponsorship","monthly_invoiced_sponsorships.total_sponsors"]'
+  run bash -c "strip-json-comments data/paypal-sponsorships.jsonc | jq -c 'keys'"
+  assert_output '["paypal_sponsorships"]'
 }
 
 @test "github-sponsorships.sh keeps tiers of \$1,000 and more" {
