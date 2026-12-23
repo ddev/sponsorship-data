@@ -13,6 +13,8 @@ Sponsorship totals are combined from several sources:
 - **Invoiced sponsors** - totals in [`data/invoiced-sponsorships.jsonc`](data/invoiced-sponsorships.jsonc)
 - **PayPal** - total in [`data/paypal-sponsorships.jsonc`](data/paypal-sponsorships.jsonc)
 
+One-time payments through GitHub Sponsors count for 12 months, at 1/12 of the amount each month. `one_time_sponsorships` in the GitHub entries holds their total, the number of payments, and the monthly equivalent, which is part of `total_monthly_average_income`. `total_monthly_sponsorship` and `total_sponsors` leave out past one-time payments.
+
 The invoiced and PayPal files are generated from a private ledger that the maintainers keep, and hold totals only. Don't edit them by hand, and never add names or other details about a sponsor to this public repository. A PR updates them when the totals change.
 
 ## API

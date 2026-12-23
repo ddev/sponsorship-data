@@ -165,12 +165,13 @@ teardown() {
   monthly_invoiced=$(jq -r '.monthly_invoiced_sponsorships.total_monthly_sponsorship' data/all-sponsorships.json)
   annual_equivalent=$(jq -r '.annual_invoiced_sponsorships.monthly_equivalent_sponsorship' data/all-sponsorships.json)
   paypal=$(jq -r '.paypal_sponsorships' data/all-sponsorships.json)
+  one_time=$(jq -r '[.github_ddev_sponsorships, .github_rfay_sponsorships | .one_time_sponsorships.monthly_equivalent_sponsorship // 0] | add' data/all-sponsorships.json)
   total=$(jq -r '.total_monthly_average_income' data/all-sponsorships.json)
 
   # Calculate expected total
-  expected=$((github_ddev + github_rfay + monthly_invoiced + annual_equivalent + paypal))
+  expected=$((github_ddev + github_rfay + one_time + monthly_invoiced + annual_equivalent + paypal))
 
-  echo "# Components: $github_ddev + $github_rfay + $monthly_invoiced + $annual_equivalent + $paypal = $expected, Got: $total" >&3
+  echo "# Components: $github_ddev + $github_rfay + $one_time (one-time) + $monthly_invoiced + $annual_equivalent + $paypal = $expected, Got: $total" >&3
   [ "$total" -eq "$expected" ]
 }
 
@@ -407,5 +408,81 @@ HEADER
   assert_success
 
   run bash -c "strip-json-comments data/github-mock-sponsorships.jsonc | jq -c '.github_mock_sponsorships'"
-  assert_output '{"total_monthly_sponsorship":1030,"total_sponsors":4,"sponsors_per_tier":{"$5 a month":1,"$25 a month":1,"$1,000 a month":1,"$3,000 one time":1}}'
+  assert_output '{"total_monthly_sponsorship":1030,"total_sponsors":4,"sponsors_per_tier":{"$5 a month":1,"$25 a month":1,"$1,000 a month":1,"$3,000 one time":1},"one_time_sponsorships":{"total_last_12_months":0,"payments_last_12_months":0,"monthly_equivalent_sponsorship":0}}'
+}
+
+# Print a sponsorsActivities event: activity <action> <days ago> <dollars> [one time: true|false]
+activity() {
+  jq -n --arg action "$1" --arg timestamp "$(days_ago "$2")T12:00:00Z" --argjson dollars "$3" --argjson one_time "${4:-true}" \
+    '{action: $action, timestamp: $timestamp, sponsorsTier: {isOneTime: $one_time, monthlyPriceInCents: ($dollars * 100)}}'
+}
+
+@test "one-time payments count for 12 months, divided by 12" {
+  {
+    activity NEW_SPONSORSHIP 5 1200
+    # The same amount again is a second payment
+    activity NEW_SPONSORSHIP 200 5
+    activity NEW_SPONSORSHIP 100 5
+    activity NEW_SPONSORSHIP 364 900
+    # Not counted: too old, monthly, and refunded
+    activity NEW_SPONSORSHIP 366 3000
+    activity NEW_SPONSORSHIP 10 100 false
+    activity NEW_SPONSORSHIP 30 600
+    activity REFUND 29 600
+  } | jq -s . > activities.json
+
+  run env SPONSORSHIP_NODES_FILE=tests/testdata/mock-sponsorship-nodes.json SPONSORSHIP_ACTIVITIES_FILE=activities.json \
+    SPONSORED_ENTITY_NAME=ddev SPONSORED_ENTITY_TYPE=organization scripts/github-sponsorships.sh
+  assert_success
+
+  run bash -c "strip-json-comments data/github-ddev-sponsorships.jsonc | jq -c '.github_ddev_sponsorships | .total_monthly_sponsorship, .one_time_sponsorships'"
+  assert_line --index 0 '1030'
+  assert_line --index 1 '{"total_last_12_months":2110,"payments_last_12_months":4,"monthly_equivalent_sponsorship":176}'
+
+  # The equivalent is part of the total
+  cp tests/testdata/mock-github-rfay-sponsorships.jsonc data/github-rfay-sponsorships.jsonc
+  cp tests/testdata/mock-invoiced-sponsorships.jsonc data/invoiced-sponsorships.jsonc
+  cp tests/testdata/mock-paypal-sponsorships.jsonc data/paypal-sponsorships.jsonc
+  run bash scripts/combine-sponsorships.sh
+  assert_success
+  # 1030 + 176 + 200 + 500 + 100 + 50
+  run jq .total_monthly_average_income data/all-sponsorships.json
+  assert_output "2056"
+}
+
+@test "github-sponsorships.sh warns about events that the token cannot read" {
+  echo '[null, {"action": "NEW_SPONSORSHIP", "timestamp": "2026-12-01T00:00:00Z", "sponsorsTier": null}]' > activities.json
+  run env SPONSORSHIP_NODES_FILE=tests/testdata/mock-sponsorship-nodes.json SPONSORSHIP_ACTIVITIES_FILE=activities.json \
+    SPONSORED_ENTITY_NAME=mock SPONSORED_ENTITY_TYPE=organization scripts/github-sponsorships.sh
+  assert_success
+  assert_output --partial "2 sponsorship events for mock have no tier"
+}
+
+@test "github-sponsorships.sh reads every page of sponsorships and activities" {
+  mkdir bin
+  cat > bin/curl <<'STUB'
+#!/usr/bin/env bash
+# Answer each query with two pages, one entry per page
+set -eu
+while [ "$1" != "-d" ]; do shift; done
+query=$2
+after=$(jq -r '.variables.after' <<< "${query}")
+if [ "${after}" = "null" ]; then page='{"hasNextPage": true, "endCursor": "page2"}'; else page='{"hasNextPage": false, "endCursor": null}'; fi
+if jq -e '.query | contains("sponsorsActivities")' <<< "${query}" > /dev/null; then
+  connection=sponsorsActivities
+  node='{"action": "NEW_SPONSORSHIP", "timestamp": "'$(date -u +%FT%TZ)'", "sponsorsTier": {"isOneTime": true, "monthlyPriceInCents": 60000}}'
+else
+  connection=sponsorshipsAsMaintainer
+  node='{"tier": {"name": "$5 a month", "monthlyPriceInCents": 500}}'
+fi
+jq -n --arg c "${connection}" --argjson page "${page}" --argjson node "${node}" \
+  '{data: {organization: {($c): {totalCount: 2, pageInfo: $page, nodes: [$node]}}}}'
+STUB
+  chmod +x bin/curl
+  run env PATH="${PWD}/bin:${PATH}" SPONSORSHIPS_READ_TOKEN=stub \
+    SPONSORED_ENTITY_NAME=mock SPONSORED_ENTITY_TYPE=organization scripts/github-sponsorships.sh
+  assert_success
+
+  run bash -c "strip-json-comments data/github-mock-sponsorships.jsonc | jq -c '.github_mock_sponsorships'"
+  assert_output '{"total_monthly_sponsorship":10,"total_sponsors":2,"sponsors_per_tier":{"$5 a month":2},"one_time_sponsorships":{"total_last_12_months":1200,"payments_last_12_months":2,"monthly_equivalent_sponsorship":100}}'
 }

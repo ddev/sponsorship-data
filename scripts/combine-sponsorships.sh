@@ -27,10 +27,12 @@ scripts/check-sponsorship-data.sh data/tmp/invoiced-sponsorships.json
 
 github_ddev_total_monthly=$(jq -r .github_ddev_sponsorships.total_monthly_sponsorship data/tmp/github-ddev-sponsorships.json)
 github_rfay_total_monthly=$(jq -r .github_rfay_sponsorships.total_monthly_sponsorship data/tmp/github-rfay-sponsorships.json)
+# One-time GitHub payments from the last 12 months, divided by 12
+github_one_time_monthly=$(jq -rs '[.[][] | .one_time_sponsorships.monthly_equivalent_sponsorship // 0] | add' data/tmp/github-ddev-sponsorships.json data/tmp/github-rfay-sponsorships.json)
 invoiced_total_monthly=$(jq -r .monthly_invoiced_sponsorships.total_monthly_sponsorship data/tmp/invoiced-sponsorships.json)
 invoiced_annual_monthly_equivalent=$(jq -r .annual_invoiced_sponsorships.monthly_equivalent_sponsorship data/tmp/invoiced-sponsorships.json)
 paypal_total_monthly=$(jq -r .paypal_sponsorships data/tmp/paypal-sponsorships.json)
-total_monthly_average_income=$((github_ddev_total_monthly + github_rfay_total_monthly + invoiced_total_monthly + invoiced_annual_monthly_equivalent + paypal_total_monthly))
+total_monthly_average_income=$((github_ddev_total_monthly + github_rfay_total_monthly + github_one_time_monthly + invoiced_total_monthly + invoiced_annual_monthly_equivalent + paypal_total_monthly))
 
 current_month=$(date -u +'%Y-%m')
 current_date=$(date -u +'%Y-%m-%d')
