@@ -10,6 +10,8 @@ ENTITY="${SPONSORED_ENTITY_NAME:-}"        # Use ENTITY from SPONSORED_ENTITY_NA
 ENTITY_TYPE="${SPONSORED_ENTITY_TYPE:-}" # "organization" or "user"
 # Tests set SPONSORSHIP_NODES_FILE to a saved list of sponsorship nodes, which skips the API.
 NODES_FILE="${SPONSORSHIP_NODES_FILE:-}"
+# With it, SPONSORSHIP_ACTIVITIES_FILE can hold saved sponsorsActivities nodes.
+ACTIVITIES_FILE="${SPONSORSHIP_ACTIVITIES_FILE:-}"
 API_URL="https://api.github.com/graphql"
 OUTPUT_FILE=data/github-${ENTITY}-sponsorships.jsonc
 
@@ -24,7 +26,10 @@ if [ -z "${ENTITY:-}" ]; then
     exit 1
 fi
 
-# Prepare GraphQL query template with cursor
+# One-time payments count for a year, so look back 365 days, with GNU or BSD date
+SINCE=$(date -u -d "365 days ago" +%FT00:00:00Z 2>/dev/null || date -u -v-365d +%FT00:00:00Z)
+
+# Prepare GraphQL query templates with cursor
 QUERY_TEMPLATE='query($entity: String!, $after: String) {
   %s(login: $entity) {
     sponsorshipsAsMaintainer(first: 100, after: $after, includePrivate: true) {
@@ -48,6 +53,28 @@ QUERY_TEMPLATE='query($entity: String!, $after: String) {
   }
 }'
 
+# sponsorshipsAsMaintainer has one entry per sponsor and drops one-time payments
+# after a short time. The activity feed has one event per payment.
+ACTIVITIES_QUERY_TEMPLATE='query($entity: String!, $after: String, $since: DateTime) {
+  %s(login: $entity) {
+    sponsorsActivities(first: 100, after: $after, since: $since, includePrivate: true, actions: [NEW_SPONSORSHIP, REFUND]) {
+      totalCount
+      pageInfo {
+        hasNextPage
+        endCursor
+      }
+      nodes {
+        action
+        timestamp
+        sponsorsTier {
+          isOneTime
+          monthlyPriceInCents
+        }
+      }
+    }
+  }
+}'
+
 if [ "${ENTITY_TYPE}" = "organization" ]; then
   GH_TYPE="organization"
 elif [ "${ENTITY_TYPE}" = "user" ]; then
@@ -61,65 +88,97 @@ WORK_DIR=$(mktemp -d)
 trap 'rm -rf "${WORK_DIR}"' EXIT
 ALL_NODES_FILE="${WORK_DIR}/all_sponsorship_nodes.json"
 
-if [ -n "${NODES_FILE}" ]; then
-  cp "${NODES_FILE}" "${ALL_NODES_FILE}"
-  TOTAL_COUNT=$(jq length "${ALL_NODES_FILE}")
-else
-  # Pagination loop to collect all sponsorships
-  AFTER=null
-  ALL_NODES="[]"
-  HAS_NEXT_PAGE=true
+ACTIVITY_NODES_FILE="${WORK_DIR}/activity_nodes.json"
+
+# Fetch every page of a connection into a file, and set TOTAL_COUNT
+# Usage: fetch_all <connection name> <query template> <output file>
+fetch_all() {
+  local connection=$1 template=$2 output=$3
+  local after=null nodes="[]" has_next_page=true query response page_nodes
   TOTAL_COUNT=0
 
-  while [ "$HAS_NEXT_PAGE" = true ]; do
+  while [ "$has_next_page" = true ]; do
     # Prepare the query for this page
-    QUERY=$(jq -n \
+    query=$(jq -n \
       --arg entity "$ENTITY" \
-      --arg after "$([ "$AFTER" = null ] && echo null || echo "\"$AFTER\"")" \
-      --arg query "$(printf "$QUERY_TEMPLATE" "$GH_TYPE")" \
+      --arg after "$after" \
+      --arg since "$SINCE" \
+      --arg query "$(printf "$template" "$GH_TYPE")" \
       '{
         query: $query,
         variables: {
           entity: $entity,
-          after: ($after | fromjson)
+          after: (if $after == "null" then null else $after end),
+          since: $since
         }
       }'
     )
 
-    if ! RESPONSE=$(curl -sS --fail-with-body -H "Authorization: Bearer $TOKEN" \
+    if ! response=$(curl -sS --fail-with-body -H "Authorization: Bearer $TOKEN" \
                      -H "Content-Type: application/json" \
-                     -d "$QUERY" \
+                     -d "$query" \
                      $API_URL); then
         echo "Error fetching data from GitHub API:"
-        echo "$RESPONSE"
+        echo "$response"
         exit 1
     fi
 
-    if echo "$RESPONSE" | jq -e '.errors' >/dev/null 2>&1; then
+    if echo "$response" | jq -e '.errors' >/dev/null 2>&1; then
         echo "Error fetching data from GitHub API:"
-        echo "$RESPONSE" | jq '.errors'
+        echo "$response" | jq '.errors'
         exit 1
     fi
 
     # Save totalCount from the first page
     if [ "$TOTAL_COUNT" -eq 0 ]; then
-      TOTAL_COUNT=$(echo "$RESPONSE" | jq ".data.${ENTITY_TYPE}.sponsorshipsAsMaintainer.totalCount")
+      TOTAL_COUNT=$(echo "$response" | jq ".data.${GH_TYPE}.${connection}.totalCount")
     fi
 
-    # Extract nodes and append to ALL_NODES
-    PAGE_NODES=$(echo "$RESPONSE" | jq ".data.${ENTITY_TYPE}.sponsorshipsAsMaintainer.nodes")
-    ALL_NODES=$(jq -s 'add' <(echo "$ALL_NODES") <(echo "$PAGE_NODES"))
+    page_nodes=$(echo "$response" | jq ".data.${GH_TYPE}.${connection}.nodes")
+    nodes=$(jq -s 'add' <(echo "$nodes") <(echo "$page_nodes"))
 
     # Check for next page
-    HAS_NEXT_PAGE=$(echo "$RESPONSE" | jq ".data.${ENTITY_TYPE}.sponsorshipsAsMaintainer.pageInfo.hasNextPage")
-    AFTER=$(echo "$RESPONSE" | jq -r ".data.${ENTITY_TYPE}.sponsorshipsAsMaintainer.pageInfo.endCursor")
-    if [ "$AFTER" = "null" ]; then
-      AFTER=null
-    fi
+    has_next_page=$(echo "$response" | jq ".data.${GH_TYPE}.${connection}.pageInfo.hasNextPage")
+    after=$(echo "$response" | jq -r ".data.${GH_TYPE}.${connection}.pageInfo.endCursor")
   done
 
-  echo "$ALL_NODES" > "${ALL_NODES_FILE}"
+  echo "$nodes" > "$output"
+}
+
+if [ -n "${NODES_FILE}" ]; then
+  cp "${NODES_FILE}" "${ALL_NODES_FILE}"
+  TOTAL_SPONSORS=$(jq length "${ALL_NODES_FILE}")
+  if [ -n "${ACTIVITIES_FILE}" ]; then
+    cp "${ACTIVITIES_FILE}" "${ACTIVITY_NODES_FILE}"
+  else
+    echo "[]" > "${ACTIVITY_NODES_FILE}"
+  fi
+else
+  fetch_all sponsorshipsAsMaintainer "$QUERY_TEMPLATE" "${ALL_NODES_FILE}"
+  TOTAL_SPONSORS=$TOTAL_COUNT
+  fetch_all sponsorsActivities "$ACTIVITIES_QUERY_TEMPLATE" "${ACTIVITY_NODES_FILE}"
 fi
+
+# GitHub returns null, with no error, for events the token may not read
+HIDDEN_ACTIVITIES=$(jq '[.[] | select(.sponsorsTier == null)] | length' "${ACTIVITY_NODES_FILE}")
+if [ "$HIDDEN_ACTIVITIES" -gt 0 ]; then
+  echo "::warning::${HIDDEN_ACTIVITIES} sponsorship events for ${ENTITY} have no tier, so one-time payments may be undercounted. Check that the token has read:user." >&2
+fi
+
+# Refunded payments do not count
+ONE_TIME=$(jq --arg since "$SINCE" '
+    map(select(.sponsorsTier.isOneTime and .timestamp >= $since)) |
+    {
+      paid: map(select(.action == "NEW_SPONSORSHIP") | .sponsorsTier.monthlyPriceInCents),
+      refunded: map(select(.action == "REFUND") | .sponsorsTier.monthlyPriceInCents)
+    } |
+    (((.paid | add // 0) - (.refunded | add // 0)) / 100) as $total |
+    {
+      total_last_12_months: ($total | round),
+      payments_last_12_months: ((.paid | length) - (.refunded | length)),
+      monthly_equivalent_sponsorship: ($total / 12 | round)
+    }
+' "${ACTIVITY_NODES_FILE}")
 
 TOTAL_MONTHLY_SPONSORSHIPS=$(jq "[.[] | select(.tier.name | test(\"a month\")) | .tier.monthlyPriceInCents] | add // 0 | . / 100" "${ALL_NODES_FILE}")
 SPONSORS_PER_TIER=$(jq -r "
@@ -136,8 +195,9 @@ SPONSORS_PER_TIER=$(jq -r "
 RESULT=$(jq -n \
     --arg org "${ENTITY}" \
     --arg totalMonthly "$TOTAL_MONTHLY_SPONSORSHIPS" \
-    --argjson totalSponsors "$TOTAL_COUNT" \
+    --argjson totalSponsors "$TOTAL_SPONSORS" \
     --argjson sponsorsPerTier "$SPONSORS_PER_TIER" \
+    --argjson oneTime "$ONE_TIME" \
     '{
         ("github_\($org)_sponsorships"): {
             total_monthly_sponsorship: ($totalMonthly | tonumber),
@@ -149,7 +209,8 @@ RESULT=$(jq -n \
                 sort_by(.num) |
                 map({(.key): .value}) |
                 add // {}
-            )
+            ),
+            one_time_sponsorships: $oneTime
         }
     }'
 )
