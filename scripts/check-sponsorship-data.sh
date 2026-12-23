@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Check that the hand-maintained totals in invoiced-sponsorships match their tier lists.
+# Check that the totals in invoiced-sponsorships match their tier lists.
 # Usage: scripts/check-sponsorship-data.sh <invoiced-sponsorships.json with comments stripped>
 
 set -eu -o pipefail
