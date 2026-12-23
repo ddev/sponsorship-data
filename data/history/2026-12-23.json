@@ -1,0 +1,154 @@
+{
+  "github_ddev_sponsorships": {
+    "total_monthly_sponsorship": 5358,
+    "total_sponsors": 217,
+    "sponsors_per_tier": {
+      "$1 a month": 6,
+      "$2 a month": 5,
+      "$3 a month": 2,
+      "$5 a month": 109,
+      "$7 a month": 2,
+      "$10 a month": 21,
+      "$17 a month": 1,
+      "$25 a month": 41,
+      "$25 one time": 1,
+      "$40 a month": 1,
+      "$50 a month": 6,
+      "$55 a month": 1,
+      "$100 a month": 16,
+      "$200 a month": 1,
+      "$300 a month": 1,
+      "$500 a month": 1,
+      "$530 a month": 1,
+      "$1,130 one time": 1
+    }
+  },
+  "github_rfay_sponsorships": {
+    "total_monthly_sponsorship": 236,
+    "total_sponsors": 9,
+    "sponsors_per_tier": {
+      "$1 a month": 1,
+      "$5 a month": 2,
+      "$25 a month": 5,
+      "$100 a month": 1
+    }
+  },
+  "monthly_invoiced_sponsorships": {
+    "total_monthly_sponsorship": 2500,
+    "total_sponsors": 7,
+    "monthly_sponsors_per_tier": {
+      "118": 1,
+      "100": 3,
+      "500": 1,
+      "582": 1,
+      "1000": 1
+    }
+  },
+  "annual_invoiced_sponsorships": {
+    "total_annual_sponsorships": 12334,
+    "total_sponsors": 10,
+    "monthly_equivalent_sponsorship": 1028,
+    "annual_sponsors_per_tier": {
+      "2000": 2,
+      "1153": 1,
+      "300": 2,
+      "1200": 4,
+      "1781": 1
+    }
+  },
+  "paypal_sponsorships": 180,
+  "sponsorship_goals": [
+    {
+      "goal_id": "2025-q1-growth",
+      "description": "Reach $12,000 monthly recurring sponsorship",
+      "target_amount": 12000,
+      "goal_creation_date": "2025-01-01",
+      "goal_target_date": "2025-03-31",
+      "status": "active"
+    }
+  ],
+  "current_goal": {
+    "goal_id": "2025-q1-growth",
+    "target_amount": 12000,
+    "progress_percentage": 77.51
+  },
+  "appreciation_message_template": "We've had a setback: Upsun's sponsorship ended in December 2026, about $1,160/month. We're at ${PROGRESS_PERCENT}% of our ${TARGET_AMOUNT}/month goal (${CURRENT_AMOUNT}). Please help fill the gap and join the sponsors at https://ddev.com/sponsor 🚀",
+  "total_monthly_average_income": 9302,
+  "updated_datetime": "2026-12-23T00:19:14Z",
+  "historical_data": {
+    "one_week_ago": 9217,
+    "one_month_ago": 10219,
+    "one_year_ago": 7149
+  },
+  "monthly_historical_data": {
+    "2025-08": {
+      "date": "2025-08-13",
+      "total_monthly_average_income": 7883
+    },
+    "2025-09": {
+      "date": "2025-09-01",
+      "total_monthly_average_income": 7958
+    },
+    "2025-10": {
+      "date": "2025-10-01",
+      "total_monthly_average_income": 8114
+    },
+    "2025-11": {
+      "date": "2025-11-01",
+      "total_monthly_average_income": 8401
+    },
+    "2025-12": {
+      "date": "2025-12-01",
+      "total_monthly_average_income": 8343
+    },
+    "2026-01": {
+      "date": "2026-01-01",
+      "total_monthly_average_income": 7319
+    },
+    "2026-02": {
+      "date": "2026-02-01",
+      "total_monthly_average_income": 8288
+    },
+    "2026-03": {
+      "date": "2026-03-01",
+      "total_monthly_average_income": 8460
+    },
+    "2026-04": {
+      "date": "2026-04-01",
+      "total_monthly_average_income": 9294
+    },
+    "2026-05": {
+      "date": "2026-05-01",
+      "total_monthly_average_income": 9421
+    },
+    "2026-06": {
+      "date": "2026-06-01",
+      "total_monthly_average_income": 10080
+    },
+    "2026-07": {
+      "date": "2026-07-01",
+      "total_monthly_average_income": 10053
+    },
+    "2026-08": {
+      "date": "2026-08-01",
+      "total_monthly_average_income": 9988
+    },
+    "2026-09": {
+      "date": "2026-09-01",
+      "total_monthly_average_income": 10018
+    },
+    "2026-10": {
+      "date": "2026-10-01",
+      "total_monthly_average_income": 10099
+    },
+    "2026-11": {
+      "date": "2026-11-01",
+      "total_monthly_average_income": 10229
+    },
+    "2026-12": {
+      "date": "2026-12-01",
+      "total_monthly_average_income": 10363
+    }
+  },
+  "appreciation_message": "We've had a setback: Upsun's sponsorship ended in December 2026, about $1,160/month. We're at 77.5% of our $12,000/month goal ($9,302). Please help fill the gap and join the sponsors at https://ddev.com/sponsor 🚀"
+}
