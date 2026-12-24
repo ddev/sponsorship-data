@@ -2,18 +2,18 @@
   // Sponsorship goals with creation and target dates
   "sponsorship_goals": [
     {
-      "goal_id": "2025-q1-growth",
+      "goal_id": "2027-growth",
       "description": "Reach $12,000 monthly recurring sponsorship",
       "target_amount": 12000,
-      "goal_creation_date": "2025-01-01",
-      "goal_target_date": "2025-03-31",
+      "goal_creation_date": "2026-12-24",
+      "goal_target_date": "2027-12-31",
       "status": "active"
     }
   ],
   "current_goal": {
-    "goal_id": "2025-q1-growth",
+    "goal_id": "2027-growth",
     "target_amount": 12000,
-    "progress_percentage": 65.44
+    "progress_percentage": 80.40
   },
   "appreciation_message_template": "We've had a setback: Upsun's sponsorship ended in December 2026, about $1,160/month. We're at ${PROGRESS_PERCENT}% of our ${TARGET_AMOUNT}/month goal (${CURRENT_AMOUNT}). Please help fill the gap and join the sponsors at https://ddev.com/sponsor 🚀"
 }
